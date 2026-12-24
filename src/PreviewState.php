@@ -7,7 +7,7 @@ use Illuminate\Support\Arr;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 /**
- * What the form holds right now, not validated and not saved.
+ * What the form holds right now, valid or not, and not saved.
  */
 final readonly class PreviewState
 {
@@ -17,6 +17,7 @@ final readonly class PreviewState
      * @param  Model|null  $record  The saved record; null while creating.
      * @param  Model|null  $owner  The parent record, in a relation manager.
      * @param  array<string, mixed>  $context  Given with LivePreview::context().
+     * @param  bool  $valid  Whether the form would pass the validation of a real save.
      */
     public function __construct(
         public array $values,
@@ -24,6 +25,7 @@ final readonly class PreviewState
         public ?Model $record,
         public ?Model $owner,
         public array $context,
+        public bool $valid,
         public string $locale,
     ) {}
 

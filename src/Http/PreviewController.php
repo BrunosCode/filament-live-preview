@@ -56,6 +56,7 @@ final readonly class PreviewController
                 record: $found->record,
                 owner: $found->owner,
                 context: $found->context,
+                valid: $found->valid,
                 locale: app()->getLocale(),
             ));
 

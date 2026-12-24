@@ -22,6 +22,7 @@ final class DraftStore
             'record' => $this->reference($draft->record),
             'owner' => $this->reference($draft->owner),
             'context' => $draft->context,
+            'valid' => $draft->valid,
         ], now()->addMinutes((int) config('filament-live-preview.cache.ttl', 120)));
     }
 
@@ -36,6 +37,7 @@ final class DraftStore
             record: $this->resolve($stored['record']),
             owner: $this->resolve($stored['owner']),
             context: $stored['context'],
+            valid: $stored['valid'],
         ) : null;
     }
 

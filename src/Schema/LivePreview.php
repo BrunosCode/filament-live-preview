@@ -12,6 +12,7 @@ use Filament\Schemas\Components\Component;
 use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Exposed;
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Support\Facades\Validator;
 use Livewire\Attributes\Renderless;
 
 /**
@@ -98,6 +99,7 @@ class LivePreview extends Component
             record: $form->getRecord(),
             owner: $livewire instanceof RelationManager ? $livewire->getOwnerRecord() : null,
             context: $this->evaluate($this->context),
+            valid: $this->isValid($form, $rawValues),
         ));
     }
 
@@ -111,14 +113,47 @@ class LivePreview extends Component
     protected function dehydrate(Schema $form, array $values): array
     {
         $path = $form->getStatePath();
-        $state = [];
-
-        blank($path) ? $state = $values : data_set($state, $path, $values);
+        $state = $this->nest($form, $values);
 
         $form->dehydrateState($state);
         $form->mutateDehydratedState($state);
 
         return (blank($path) ? $state : data_get($state, $path)) ?? [];
+    }
+
+    /**
+     * Whether the form passes the rules that run on a real save. It does not
+     * go through the validation of Livewire, which would show the errors on
+     * the fields while they are still being filled in.
+     *
+     * @param  array<string, mixed>  $values
+     */
+    protected function isValid(Schema $form, array $values): bool
+    {
+        $state = $this->nest($form, $values);
+        $form->mutateStateForValidation($state);
+
+        return Validator::make($state, $form->getValidationRules())->passes();
+    }
+
+    /**
+     * Puts the values at the state path of the form, where its fields look for them.
+     *
+     * @param  array<string, mixed>  $values
+     * @return array<string, mixed>
+     */
+    private function nest(Schema $form, array $values): array
+    {
+        $path = $form->getStatePath();
+
+        if (blank($path)) {
+            return $values;
+        }
+
+        $state = [];
+        data_set($state, $path, $values);
+
+        return $state;
     }
 
     /**

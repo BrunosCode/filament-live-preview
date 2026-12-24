@@ -50,13 +50,16 @@ It works in resource pages, relation managers and action modals.
 
 | `PreviewState` | |
 |---|---|
-| `values`, `get('path')` | The values as they would be saved, **not validated** |
+| `values`, `get('path')` | The values as they would be saved, **valid or not** |
+| `valid` | Whether the form would pass the validation of a real save |
 | `rawValues` | The values as the fields hold them, including fields that are not saved with the record |
 | `uploads('path')`, `uploadUrl('path')` | Files just uploaded and not saved yet |
 | `record` | The saved record; `null` while creating |
 | `owner` | The parent record, in a relation manager |
 | `context` | What you give with `LivePreview::make()->context([...])`, such as the type of a new record |
 | `locale` | The language chosen in the window, already set on the app |
+
+The preview is updated also while the form has errors, which are not shown on the fields. The renderer decides what to do: render the values anyway, or check `valid` and leave them out of the page.
 
 The renderer runs at every change, so it must not write to the database.
 

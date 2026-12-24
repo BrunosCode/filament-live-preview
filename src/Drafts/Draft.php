@@ -23,5 +23,6 @@ final readonly class Draft
         public ?Model $record = null,
         public ?Model $owner = null,
         public array $context = [],
+        public bool $valid = true,
     ) {}
 }

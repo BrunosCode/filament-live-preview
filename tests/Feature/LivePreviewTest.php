@@ -47,11 +47,16 @@ it('gives the renderer the values as they would be saved', function () {
     get("{$url}/page")->assertSee('<p>Some <strong>text</strong></p>', false);
 });
 
-it('renders values that would not pass the validation', function () {
-    $url = preview(editPage()->fillForm(['title' => str_repeat('a', 50)]));
+it('tells the renderer whether the form is valid, without showing errors on the fields', function (string $title, string $valid) {
+    $livewire = editPage()->fillForm(['title' => $title]);
 
-    get("{$url}/page")->assertOk()->assertSee(str_repeat('a', 50));
-});
+    get(preview($livewire).'/page')->assertOk()->assertSee($title)->assertSee("valid {$valid}");
+
+    $livewire->assertNotDispatched('form-validation-error');
+})->with([
+    'valid' => ['Draft', 'yes'],
+    'too long' => [str_repeat('a', 50), 'no'],
+]);
 
 it('answers with a marked page when the renderer fails', function () {
     config(['app.debug' => false]);
