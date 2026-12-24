@@ -1,0 +1,94 @@
+{
+    "name": "brunoscode/filament-live-preview",
+    "description": "A live preview window for any Filament form, rendered by your own pages.",
+    "keywords": [
+        "BrunosCode",
+        "laravel",
+        "filament",
+        "preview"
+    ],
+    "homepage": "https://github.com/brunoscode/filament-live-preview",
+    "license": "MIT",
+    "authors": [
+        {
+            "name": "Bruno Magnani",
+            "email": "bruno@brunoscode.eu",
+            "role": "Developer"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "filament/filament": "^5.0",
+        "illuminate/contracts": "^12.0 || ^13.0",
+        "illuminate/support": "^12.0 || ^13.0",
+        "spatie/laravel-package-tools": "^1.16"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.0",
+        "nunomaduro/collision": "^8.0",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "pestphp/pest": "^4.0 || ^5.0",
+        "pestphp/pest-plugin-arch": "^4.0 || ^5.0",
+        "pestphp/pest-plugin-laravel": "^4.0 || ^5.0",
+        "pestphp/pest-plugin-livewire": "^4.0 || ^5.0",
+        "phpstan/extension-installer": "^1.1",
+        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "BrunosCode\\FilamentLivePreview\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "BrunosCode\\FilamentLivePreview\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php vendor/bin/testbench package:discover --ansi"
+        ],
+        "analyse": "vendor/bin/phpstan analyse --memory-limit 512M",
+        "format": "vendor/bin/pint",
+        "test": "vendor/bin/pest",
+        "lint": [
+            "@php vendor/bin/pint --ansi",
+            "@php vendor/bin/phpstan analyse --verbose --ansi"
+        ]
+    },
+    "config": {
+        "sort-packages": true,
+        "secure-http": true,
+        "policy": {
+            "malware": {
+                "block": true,
+                "block-scope": "all",
+                "audit": "fail"
+            },
+            "advisories": {
+                "block": true,
+                "audit": "fail"
+            },
+            "abandoned": {
+                "audit": "fail"
+            },
+            "ignore-unreachable": false
+        },
+        "allow-plugins": {
+            "pestphp/pest-plugin": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "BrunosCode\\FilamentLivePreview\\FilamentLivePreviewServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
