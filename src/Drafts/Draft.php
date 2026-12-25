@@ -15,6 +15,7 @@ final readonly class Draft
      * @param  array<string, mixed>  $values
      * @param  array<string, mixed>  $rawValues
      * @param  array<string, mixed>  $context
+     * @param  list<string>  $invalid
      */
     public function __construct(
         public string $renderer,
@@ -24,5 +25,6 @@ final readonly class Draft
         public ?Model $owner = null,
         public array $context = [],
         public bool $valid = true,
+        public array $invalid = [],
     ) {}
 }

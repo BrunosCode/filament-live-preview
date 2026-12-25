@@ -18,6 +18,7 @@ final readonly class PreviewState
      * @param  Model|null  $owner  The parent record, in a relation manager.
      * @param  array<string, mixed>  $context  Given with LivePreview::context().
      * @param  bool  $valid  Whether the form would pass the validation of a real save.
+     * @param  list<string>  $invalid  The paths of the fields that would not pass it, relative to the form.
      */
     public function __construct(
         public array $values,
@@ -27,11 +28,27 @@ final readonly class PreviewState
         public array $context,
         public bool $valid,
         public string $locale,
+        public array $invalid = [],
     ) {}
 
     public function get(string $path, mixed $default = null): mixed
     {
         return Arr::get($this->values, $path, $default);
+    }
+
+    /**
+     * Whether the field at a path, or any field below it, would not pass the
+     * validation of a real save.
+     */
+    public function isInvalid(string $path): bool
+    {
+        foreach ($this->invalid as $invalid) {
+            if ($invalid === $path || str_starts_with($invalid, "{$path}.")) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

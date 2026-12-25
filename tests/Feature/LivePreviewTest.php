@@ -58,6 +58,10 @@ it('tells the renderer whether the form is valid, without showing errors on the 
     'too long' => [str_repeat('a', 50), 'no'],
 ]);
 
+it('tells the renderer which fields are not valid', function () {
+    get(preview(editPage()->fillForm(['title' => str_repeat('a', 50)])).'/page')->assertSee('title invalid, body fine');
+});
+
 it('answers with a marked page when the renderer fails', function () {
     config(['app.debug' => false]);
     $url = preview(editPage()->fillForm(['title' => null]));

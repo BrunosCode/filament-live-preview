@@ -58,6 +58,7 @@ final readonly class PreviewController
                 context: $found->context,
                 valid: $found->valid,
                 locale: app()->getLocale(),
+                invalid: $found->invalid,
             ));
 
             return $this->private(Router::toResponse($request, $page));

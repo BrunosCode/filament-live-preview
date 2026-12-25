@@ -13,6 +13,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Components\Attributes\Exposed;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Renderless;
 
 /**
@@ -113,6 +114,8 @@ class LivePreview extends Component
         $rawValues = $form->getRawState();
         $rawValues = $rawValues instanceof Arrayable ? $rawValues->toArray() : $rawValues;
 
+        $invalid = $this->invalidPaths($form, $rawValues);
+
         app(DraftStore::class)->put($this->getDraftId(), new Draft(
             renderer: $this->getRenderer(),
             values: $this->dehydrate($form, $rawValues),
@@ -120,7 +123,8 @@ class LivePreview extends Component
             record: $form->getRecord(),
             owner: $livewire instanceof RelationManager ? $livewire->getOwnerRecord() : null,
             context: $this->evaluate($this->context),
-            valid: $this->isValid($form, $rawValues),
+            valid: $invalid === [],
+            invalid: $invalid,
         ));
     }
 
@@ -143,18 +147,24 @@ class LivePreview extends Component
     }
 
     /**
-     * Whether the form passes the rules that run on a real save. It does not
+     * The fields that do not pass the rules that run on a real save. It does not
      * go through the validation of Livewire, which would show the errors on
      * the fields while they are still being filled in.
      *
      * @param  array<string, mixed>  $values
+     * @return list<string> Relative to the form.
      */
-    protected function isValid(Schema $form, array $values): bool
+    protected function invalidPaths(Schema $form, array $values): array
     {
         $state = $this->nest($form, $values);
         $form->mutateStateForValidation($state);
 
-        return Validator::make($state, $form->getValidationRules())->passes();
+        $prefix = blank($form->getStatePath()) ? '' : $form->getStatePath().'.';
+
+        return array_map(
+            fn (string $path): string => Str::after($path, $prefix),
+            Validator::make($state, $form->getValidationRules())->errors()->keys(),
+        );
     }
 
     /**

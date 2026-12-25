@@ -66,6 +66,7 @@ $table->afterReordering(fn (RelationManager $livewire) => $livewire->dispatch('r
 |---|---|
 | `values`, `get('path')` | The values as they would be saved, **valid or not** |
 | `valid` | Whether the form would pass the validation of a real save |
+| `invalid`, `isInvalid('path')` | The fields that would not pass it: `isInvalid('items.2')` is also true for the fields inside that item |
 | `rawValues` | The values as the fields hold them, including fields that are not saved with the record |
 | `uploads('path')`, `uploadUrl('path')` | Files just uploaded and not saved yet |
 | `record` | The saved record; `null` while creating |
