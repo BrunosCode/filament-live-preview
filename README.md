@@ -46,6 +46,20 @@ LivePreview::make()->renderer(PostPreview::class)
 
 It works in resource pages, relation managers and action modals.
 
+### One button for the whole page
+
+When the page has its own button, the forms of its relation managers can follow the same window without showing another one. Put the component last in those forms, since it takes no visible space:
+
+```php
+LivePreview::make()->renderer(PostPreview::class)->withoutButton()
+```
+
+The window shows that form while its modal is open, then goes back to the page. For what is saved without a form, such as sorting or deleting, dispatch `refresh-live-preview` from the Livewire component:
+
+```php
+$table->afterReordering(fn (RelationManager $livewire) => $livewire->dispatch('refresh-live-preview'))
+```
+
 ## What the renderer receives
 
 | `PreviewState` | |
@@ -67,7 +81,7 @@ The renderer runs at every change, so it must not write to the database.
 
 - The preview updates half a second after the last change, only while the window is open.
 - If the renderer fails, because a required value is still empty for example, the window keeps the last page that worked and says so. The error is logged at `debug` level, and shown when `app.debug` is on.
-- The window follows the form in use: when a modal with a preview opens, it shows that one.
+- The window follows the form in use: when a modal with a preview opens, it shows that one, and goes back to the page when the modal is closed.
 - Links and form submissions are disabled in the preview. A button that sends a request with its own JavaScript is not.
 - A draft is kept in the cache, readable only by the user who is writing it, for two hours after the last change.
 

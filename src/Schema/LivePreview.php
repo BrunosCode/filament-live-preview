@@ -29,6 +29,8 @@ class LivePreview extends Component
     /** @var array<string, mixed>|Closure */
     protected array|Closure $context = [];
 
+    protected bool|Closure $hasButton = true;
+
     final public function __construct() {}
 
     public static function make(): static
@@ -68,6 +70,25 @@ class LivePreview extends Component
         $this->context = $context;
 
         return $this;
+    }
+
+    /**
+     * For a form inside a page that has its own button, such as the modal of a
+     * relation manager: the window that is already open shows this form while
+     * it is in use, then goes back to the page.
+     */
+    public function withoutButton(bool|Closure $condition = true): static
+    {
+        $this->hasButton = $condition instanceof Closure
+            ? fn (LivePreview $component): bool => ! $component->evaluate($condition)
+            : ! $condition;
+
+        return $this;
+    }
+
+    public function hasButton(): bool
+    {
+        return (bool) $this->evaluate($this->hasButton);
     }
 
     /**

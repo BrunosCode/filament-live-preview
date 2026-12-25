@@ -18,8 +18,8 @@ class SectionsRelationManager extends RelationManager
     public function form(Schema $schema): Schema
     {
         return $schema->components([
-            LivePreview::make()->renderer(PageRenderer::class)->context(['type' => 'section']),
             TextInput::make('title')->required(),
+            LivePreview::make()->renderer(PageRenderer::class)->context(['type' => 'section'])->withoutButton(),
         ]);
     }
 

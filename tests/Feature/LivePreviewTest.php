@@ -86,6 +86,18 @@ it('gives the renderer the owner and the context of a record being created', fun
         ->assertSee("record none, owner {$page->getKey()}, type section");
 });
 
+it('shows the button on the page and not in a form that follows its window', function () {
+    editPage()->assertSee('Open preview');
+
+    $modal = livewire(SectionsRelationManager::class, [
+        'ownerRecord' => Page::query()->create(['title' => 'Owner']), 'pageClass' => EditPage::class,
+    ])->mountAction(TestAction::make('create')->table());
+
+    expect($modal->instance()->getSchemaComponent('mountedActionSchema0.live-preview')->toHtml())
+        ->toContain('refresh-live-preview')
+        ->not->toContain('Open preview');
+});
+
 it('renders the page in the language chosen in the window', function (string $chosen, string $rendered) {
     get(preview(editPage())."/page?locale={$chosen}")->assertSee("locale {$rendered}");
 })->with([
