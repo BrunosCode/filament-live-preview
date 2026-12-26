@@ -41,6 +41,13 @@ it('renders the values of the form without saving them', function () {
     expect(Page::query()->sole()->title)->toBe('Saved');
 });
 
+it('gives the window the theme and the colors of the panel', function () {
+    get(preview(editPage()))
+        ->assertOk()
+        ->assertSee(filament()->getTheme()->getHtml()->toHtml(), false)
+        ->assertSee('--primary-600', false);
+});
+
 it('gives the renderer the values as they would be saved', function () {
     $url = preview(editPage()->fillForm(['title' => 'Draft', 'body' => '<p>Some <strong>text</strong></p>']));
 
