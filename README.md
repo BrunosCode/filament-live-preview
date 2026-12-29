@@ -1,14 +1,18 @@
 # Filament Live Preview
 
-> A preview window for any Filament form, rendered by your own pages.
+> A live preview window for any Filament form, rendered by your own pages.
 
+[![Latest Version on Packagist](https://img.shields.io/packagist/v/brunoscode/filament-live-preview.svg?style=flat-square)](https://packagist.org/packages/brunoscode/filament-live-preview)
 [![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/BrunosCode/filament-live-preview/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/BrunosCode/filament-live-preview/actions?query=workflow%3Arun-tests+branch%3Amain)
-[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE.md)
+[![GitHub Code Style Action Status](https://img.shields.io/github/actions/workflow/status/BrunosCode/filament-live-preview/fix-php-code-style-issues.yml?branch=main&label=code%20style&style=flat-square)](https://github.com/BrunosCode/filament-live-preview/actions?query=workflow%3A"Fix+PHP+code+style+issues"+branch%3Amain)
+[![PHPStan](https://img.shields.io/github/actions/workflow/status/BrunosCode/filament-live-preview/phpstan.yml?branch=main&label=phpstan&style=flat-square)](https://github.com/BrunosCode/filament-live-preview/actions?query=workflow%3APHPStan+branch%3Amain)
+[![Total Downloads](https://img.shields.io/packagist/dt/brunoscode/filament-live-preview.svg?style=flat-square)](https://packagist.org/packages/brunoscode/filament-live-preview)
+[![License](https://img.shields.io/packagist/l/brunoscode/filament-live-preview.svg?style=flat-square)](LICENSE.md)
 
 > [!WARNING]
 > Early development (`0.x`). The API may change before `1.0`.
 
-The window opens beside the panel, shows your own page, and follows the form while you write. Nothing is saved.
+Editors who cannot see the page while they write have to save to check it, and on a published page visitors see every attempt. This package opens a window beside the panel that shows your own page and follows the form while you write. Nothing is saved.
 
 It depends only on Filament. The page can be Blade, Livewire or Inertia, and needs no JavaScript of its own.
 
@@ -17,13 +21,16 @@ It depends only on Filament. The page can be Blade, Livewire or Inertia, and nee
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Setup](#setup)
-- [What the renderer receives](#what-the-renderer-receives)
-- [The window](#the-window)
+- [What the Renderer Receives](#what-the-renderer-receives)
+- [The Window](#the-window)
 - [Behaviour](#behaviour)
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
-- [AI skills](#ai-skills)
+- [Laravel Boost](#laravel-boost)
 - [Testing](#testing)
+- [Changelog](#changelog)
+- [Credits](#credits)
+- [Contributing](#contributing)
 - [License](#license)
 
 ## Requirements
@@ -87,7 +94,7 @@ LivePreview::make()->renderer(PostPreview::class)
 
 It works in resource pages, relation managers and action modals.
 
-### One button for the whole page
+### One Button for the Whole Page
 
 When the page has its own button, the forms of its relation managers can follow the same window without showing another one. Put the component last in those forms, since it takes no visible space:
 
@@ -101,7 +108,7 @@ The window shows that form while its modal is open, then goes back to the page. 
 $table->afterReordering(fn (RelationManager $livewire) => $livewire->dispatch('refresh-live-preview'))
 ```
 
-## What the renderer receives
+## What the Renderer Receives
 
 | `PreviewState` | |
 |---|---|
@@ -123,7 +130,7 @@ The renderer runs at every change, so it must not write to the database.
 
 `record` is read again from the database at every update, so it has none of the changes in the form until you fill it.
 
-## The window
+## The Window
 
 It looks like the panel it was opened from: same theme, colors, font and dark mode. The bar on top has:
 
@@ -159,7 +166,7 @@ The `array` store does not work, since it is emptied at the end of each request.
 - **The window stays empty, but the page shows in a tab that way**: a header forbids it in a frame: `X-Frame-Options: DENY` or a `Content-Security-Policy` with `frame-ancestors 'none'`, often added by the web server or a security middleware. Allow the same origin (`SAMEORIGIN`, `frame-ancestors 'self'`) for the routes `live-preview/*` of the panel.
 - **A shared Inertia prop or something else that the site has is missing**: the page runs with the middleware of the panel. Add the missing ones with `middleware()`.
 
-## AI skills
+## Laravel Boost
 
 The package ships a [Laravel Boost](https://github.com/laravel/boost) skill, `filament-live-preview-development`. Run `php artisan boost:install` in your app and select this package to add it.
 
@@ -170,6 +177,19 @@ composer test
 composer analyse
 ```
 
+## Changelog
+
+Please see [CHANGELOG.md](CHANGELOG.md) for what has changed recently.
+
+## Credits
+
+- [BrunosCode](https://github.com/BrunosCode)
+- [All Contributors](https://github.com/BrunosCode/filament-live-preview/graphs/contributors)
+
+## Contributing
+
+Contributions are welcome! Please submit a pull request or open an issue to discuss what you would like to change.
+
 ## License
 
-The MIT License (MIT). See [LICENSE.md](LICENSE.md).
+The MIT License (MIT). Please see [License File](LICENSE.md) for more information.

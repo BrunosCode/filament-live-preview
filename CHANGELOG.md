@@ -1,8 +1,8 @@
 # Changelog
 
-## v0.1.0 - 2026-12-29
+All notable changes to `filament-live-preview` will be documented in this file.
 
-First release.
+## v0.1.0 — First release - 2026-12-29
 
 - Preview window for any Filament form: `LivePreview`, `PreviewRenderer` and the panel plugin.
 - The preview window uses the theme, colors, font and dark mode of the panel.
