@@ -1,8 +1,47 @@
 # Filament Live Preview
 
-A preview window for any Filament form. It opens beside the panel, shows your own page, and follows the form while you write. Nothing is saved.
+> A preview window for any Filament form, rendered by your own pages.
+
+[![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE.md)
+
+> [!WARNING]
+> Early development (`0.x`). The API may change before `1.0`.
+
+The window opens beside the panel, shows your own page, and follows the form while you write. Nothing is saved.
 
 It depends only on Filament. The page can be Blade, Livewire or Inertia, and needs no JavaScript of its own.
+
+## Table of Contents
+
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Setup](#setup)
+- [What the renderer receives](#what-the-renderer-receives)
+- [The window](#the-window)
+- [Behaviour](#behaviour)
+- [Configuration](#configuration)
+- [Troubleshooting](#troubleshooting)
+- [Testing](#testing)
+- [License](#license)
+
+## Requirements
+
+| Filament | Laravel | PHP |
+|----------|---------|-----|
+| 5.x | 12.x, 13.x | 8.3, 8.4, 8.5 |
+
+## Installation
+
+```bash
+composer require brunoscode/filament-live-preview
+```
+
+There are no migrations and no assets to publish. Optionally publish the config file and the translations (English and Italian are included):
+
+```bash
+php artisan vendor:publish --tag="filament-live-preview-config"
+php artisan vendor:publish --tag="filament-live-preview-translations"
+```
 
 ## Setup
 
@@ -71,12 +110,26 @@ $table->afterReordering(fn (RelationManager $livewire) => $livewire->dispatch('r
 | `uploads('path')`, `uploadUrl('path')` | Files just uploaded and not saved yet |
 | `record` | The saved record; `null` while creating |
 | `owner` | The parent record, in a relation manager |
-| `context` | What you give with `LivePreview::make()->context([...])`, such as the type of a new record |
+| `context` | What you give with `LivePreview::make()->context([...])`, such as the type of a new record. It is kept in the cache: give plain values, no models or closures |
 | `locale` | The language chosen in the window, already set on the app |
 
 The preview is updated also while the form has errors, which are not shown on the fields. The renderer decides what to do: render the values anyway, or check `valid` and leave them out of the page.
 
 The renderer runs at every change, so it must not write to the database.
+
+`values` come from the fields only: what the page does on save, such as `mutateFormDataBeforeSave()` or `mutateFormDataBeforeCreate()`, is not applied. When the page needs it, do the same in the renderer. Relations and files that Filament saves apart from the record are in `rawValues`.
+
+`record` is read again from the database at every update, so it has none of the changes in the form until you fill it.
+
+## The window
+
+It looks like the panel it was opened from: same theme, colors, font and dark mode. The bar on top has:
+
+- a line of text that says whether the page follows the form, could not be rendered, or the form was closed;
+- the language switch, with two or more `locales` in the config;
+- the width: full, tablet (768 × 1024) or phone (390 × 844). On screens narrower than 768px the choice is hidden.
+
+There is one window per browser. With forms open in several tabs, it shows the one that changed last.
 
 ## Behaviour
 
@@ -88,11 +141,21 @@ The renderer runs at every change, so it must not write to the database.
 
 ## Configuration
 
-```bash
-php artisan vendor:publish --tag=filament-live-preview-config
-```
+| Key | Default | |
+|---|---|---|
+| `locales` | `[]` | The languages of the switch, as `'en' => 'English'` |
+| `debounce` | `500` | Milliseconds to wait after the last change |
+| `cache.store` | `null` | The cache store of the drafts; `null` is the default one |
+| `cache.ttl` | `120` | Minutes a draft is kept after the last change |
 
-`locales` (locale => label) adds the language switch, `debounce` sets the delay, `cache.store` and `cache.ttl` say where and how long drafts are kept.
+The `array` store does not work, since it is emptied at the end of each request. With more than one server, use a store that they share, such as Redis or the database. Files not saved yet need a shared disk for the temporary uploads of Livewire too.
+
+## Troubleshooting
+
+- **The window does not open**: the browser blocked the popup. Allow popups for the site of the panel.
+- **The page cannot be shown**: add `/page` to the address of the window and open it in a tab of the same browser, to see the error by itself.
+- **The window stays empty, but the page shows in a tab that way**: a header forbids it in a frame: `X-Frame-Options: DENY` or a `Content-Security-Policy` with `frame-ancestors 'none'`, often added by the web server or a security middleware. Allow the same origin (`SAMEORIGIN`, `frame-ancestors 'self'`) for the routes `live-preview/*` of the panel.
+- **A shared Inertia prop or something else that the site has is missing**: the page runs with the middleware of the panel. Add the missing ones with `middleware()`.
 
 ## Testing
 
@@ -100,3 +163,7 @@ php artisan vendor:publish --tag=filament-live-preview-config
 composer test
 composer analyse
 ```
+
+## License
+
+The MIT License (MIT). See [LICENSE.md](LICENSE.md).
