@@ -2,6 +2,7 @@
 
 > A preview window for any Filament form, rendered by your own pages.
 
+[![GitHub Tests Action Status](https://img.shields.io/github/actions/workflow/status/BrunosCode/filament-live-preview/run-tests.yml?branch=main&label=tests&style=flat-square)](https://github.com/BrunosCode/filament-live-preview/actions?query=workflow%3Arun-tests+branch%3Amain)
 [![License](https://img.shields.io/badge/license-MIT-blue.svg?style=flat-square)](LICENSE.md)
 
 > [!WARNING]
@@ -21,6 +22,7 @@ It depends only on Filament. The page can be Blade, Livewire or Inertia, and nee
 - [Behaviour](#behaviour)
 - [Configuration](#configuration)
 - [Troubleshooting](#troubleshooting)
+- [AI skills](#ai-skills)
 - [Testing](#testing)
 - [License](#license)
 
@@ -156,6 +158,10 @@ The `array` store does not work, since it is emptied at the end of each request.
 - **The page cannot be shown**: add `/page` to the address of the window and open it in a tab of the same browser, to see the error by itself.
 - **The window stays empty, but the page shows in a tab that way**: a header forbids it in a frame: `X-Frame-Options: DENY` or a `Content-Security-Policy` with `frame-ancestors 'none'`, often added by the web server or a security middleware. Allow the same origin (`SAMEORIGIN`, `frame-ancestors 'self'`) for the routes `live-preview/*` of the panel.
 - **A shared Inertia prop or something else that the site has is missing**: the page runs with the middleware of the panel. Add the missing ones with `middleware()`.
+
+## AI skills
+
+The package ships a [Laravel Boost](https://github.com/laravel/boost) skill, `filament-live-preview-development`. Run `php artisan boost:install` in your app and select this package to add it.
 
 ## Testing
 
